@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cool resting places: find your thesis</title>
+<meta name="description" content="Follow the dots from a first idea down to your own engineering thesis plan.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='11' fill='%233b97db'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Signika:wght@400;600;700&display=swap">
+<style>
+/* Look: a tree drawn with one blue crayon on white paper. Yellow is only for the sun and the main button.
+   Signika is a typeface made for signs, by the Polish designer Anna Giedrys. */
+:root{--paper:#f6f7fb;--ink:#14304a;--soft:#48617a;--blue:#3b97db;--deep:#1d5f99;--sun:#ffc629;--wash:#e4effa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.5 Signika,"Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:1120px;margin:0 auto}
+h1,h2,h3,p{margin:0}
+h1,h2{text-wrap:balance;line-height:1.08;font-weight:700}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:5px;border-radius:8px}
+
+header{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px;align-items:center;padding:40px 0 10px}
+h1{font-size:clamp(2.3rem,4.9vw,3.9rem);max-width:13ch}
+header p{max-width:56ch;margin-top:16px}
+#scene{width:100%;height:auto;filter:url(#wax)}
+
+.level{position:relative}
+.lines{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;filter:url(#wax)}
+.head{position:relative;padding-top:26px}
+.head h2{font-size:clamp(1.45rem,2.5vw,1.95rem)}
+.head p{color:var(--soft);margin-top:8px;max-width:54ch}
+.head.r{text-align:right}
+.head.r p,.head.r .toy{margin-left:auto}
+.head.r summary{text-align:right}
+
+.squares{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,250px));justify-content:space-between;padding:26px 0 70px}
+.sq{all:unset;box-sizing:border-box;cursor:pointer;aspect-ratio:1;padding:24px;display:flex;flex-direction:column;justify-content:space-between}
+.sq b{font-size:2.2rem;font-weight:700;line-height:1}
+.sq span{font-size:1.1rem;line-height:1.35}
+.sq:hover{background:var(--wash)}
+.sq[aria-pressed=true]{background:#cfe4f7}
+
+.opts{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:24px;padding:88px 0 46px}
+.opt:nth-child(2){margin-top:36px}.opt:nth-child(3){margin-top:8px}.opt:nth-child(4){margin-top:50px}
+.opt button{all:unset;cursor:pointer;display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;width:100%}
+.opt b{display:block;font-weight:600;font-size:1.16rem;line-height:1.2;padding-top:10px}
+.opt i{display:block;font-style:normal;color:var(--soft);font-size:1rem;line-height:1.4;margin-top:3px}
+.opt button:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.more{margin:10px 0 0 52px;font-size:1rem;line-height:1.45}
+.dot .fill{opacity:0}
+button:hover>.dot .fill{opacity:.35}
+[aria-pressed=true]>.dot .fill{opacity:1}
+
+.list{position:relative;padding:18px 0 34px;display:grid;gap:4px;justify-items:start}
+.cols{display:grid;grid-template-columns:62px 62px auto;align-items:center}
+.cols small{font-size:.92rem;color:var(--soft);line-height:1.15}
+.cols button,.step{all:unset;cursor:pointer}
+.cols button{padding:3px 0}
+.step{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;padding:5px 0;max-width:60ch}
+.step[aria-disabled=true]{opacity:.5;cursor:default}
+.go{border:0;cursor:pointer;background:var(--sun);color:var(--ink);font-weight:600;font-size:1.08rem;padding:12px 24px;border-radius:26px;margin-top:16px}
+.go:hover{background:#ffd457}
+.go[disabled]{background:#dfe5ee;color:var(--soft);cursor:default}
+
+details{margin-top:12px;text-align:left}
+summary{cursor:pointer;color:var(--deep);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.toy{background:#fff;padding:18px;margin-top:12px;max-width:600px;border:2px solid var(--blue)}
+.toy canvas{width:100%;height:auto;display:block}
+.toy label{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;margin:12px 0 8px;font-weight:600}
+.toy input{width:100%;accent-color:var(--deep)}
+.toy table{width:100%;border-collapse:collapse;font-size:1rem}
+.toy td,.toy th{text-align:left;padding:5px 8px 5px 0;border-top:1px solid #cddcea;font-weight:400}
+.toy th{color:var(--soft)}
+.toy .sh{font-weight:700;color:var(--deep)}
+
+.root{position:relative;padding:0 0 60px}
+.form{display:grid;grid-template-columns:3fr 2fr;gap:24px;margin-top:20px}
+.form label{font-weight:600}
+.form small{display:block;font-weight:400;color:var(--soft);font-size:1rem;margin:2px 0 8px;line-height:1.35}
+textarea{width:100%;font:inherit;color:inherit;background:#fff;border:2px solid var(--blue);border-radius:4px;padding:10px 12px;resize:vertical}
+.acts{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;margin:4px 0 22px}
+.acts .go{margin-top:0}
+.plain{all:unset;cursor:pointer;color:var(--deep);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.result{position:relative;background:#fff;padding:26px 28px;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);gap:0 26px}
+.result h3{font-size:1.02rem;font-weight:400;color:var(--soft);line-height:1.2;margin:0 0 3px}
+.result .ttl{grid-column:1/-1;font-size:1.5rem;font-weight:700;line-height:1.1;margin-bottom:14px}
+.row div,.side div{font-weight:600;line-height:1.25}
+.side{display:grid;gap:14px;align-content:start}
+.side ol{margin:0;padding-left:1.2em;font-weight:600;line-height:1.3}
+.side .n{font-weight:400}
+.side a{color:var(--deep)}
+
+#bar{position:fixed;right:22px;top:50%;transform:translateY(-50%);display:grid;gap:9px;justify-items:center;z-index:5}
+#bar i{width:12px;height:12px;border:2px solid var(--blue);border-radius:50%;background:var(--paper)}
+#bar i.on{background:var(--blue)}
+#bar i:last-child{border-radius:0;width:15px;height:15px}
+footer{color:var(--soft);font-size:.95rem;padding:26px 0 50px}
+
+@keyframes grow{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+@keyframes show{from{opacity:0}to{opacity:1}}
+.grow{stroke-dasharray:1;animation:grow .75s ease-out both}
+.new .dot{animation:pop .35s .5s ease-out both}
+.new .opt b,.new .opt i,.new .head,.new .list,.new .root{animation:show .5s .45s both}
+@media(prefers-reduced-motion:reduce){.grow,.new *{animation:none!important}}
+
+@media(max-width:1230px){
+  .wrap{padding-left:24px;padding-right:24px}
+  #bar{inset:0 0 auto 0;transform:none;display:flex;gap:6px;padding:8px;justify-content:center;align-items:center;background:var(--paper)}
+  body{padding-top:28px}
+}
+@media(max-width:760px){
+  body{font-size:17px}
+  .wrap{padding-left:16px;padding-right:16px}
+  header{grid-template-columns:1fr;gap:6px;padding-top:14px}
+  #scene{max-width:250px;order:-1}
+  .squares{grid-template-columns:1fr;gap:18px;padding:20px 0 40px}
+  .sq{aspect-ratio:auto;gap:10px;padding:18px 20px}
+  .sq b{font-size:1.7rem}
+  .opts{grid-auto-flow:row;gap:18px;padding:26px 0 30px 34px}
+  .opt:nth-child(n){margin-top:0}
+  .more{margin-left:52px}
+  .form{grid-template-columns:1fr}
+  .result{grid-template-columns:auto minmax(0,1fr);padding:18px 14px;gap:0 14px}
+  .side{grid-column:1/-1;margin-top:18px}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wax" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+<feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="2" seed="7" result="n"/>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G" result="d"/>
+<feColorMatrix in="n" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -4.5 3.2" result="m"/>
+<feComposite in="d" in2="m" operator="in"/></filter></svg>
+
+<div id="bar" role="img" aria-label="Progress"></div>
+<header class="wrap">
+  <div>
+    <h1>Where can an older person sit in the shade?</h1>
+    <p>This is the topic of your engineering thesis. How you answer it is up to you.</p>
+    <p>Pick a square and follow the dots down to the root. There you will find a first plan, made from your own choices, that you can send to your supervisors. It takes about ten minutes. You can always go back up and open another dot.</p>
+  </div>
+  <svg id="scene" viewBox="0 0 440 330" aria-hidden="true"></svg>
+</header>
+<main class="wrap" id="tree"></main>
+<footer class="wrap">Your answers stay in this browser until you copy them. Bench and stop numbers: © OpenStreetMap contributors, 25 December 2026.</footer>
+
+<script>
+/* =====================================================================
+   1. THE WORDS. Change questions and dots here.
+   Each dot is: [title, short line, longer text that opens after a click]
+   ===================================================================== */
+const NEAR='Every place has a clear reason to be in your study. You need one more data layer and a rule for what "near" means, for example 200 meters.';
+const DIST='You can say something about the whole district, also about the parts where nobody can sit in the shade. Choose one that you can reach easily.';
+const Q={
+start:{row:'Start',q:'Where do you want to start?',o:{
+  people:['People','Where do older people stop to rest on a hot day?'],
+  shade:['Shade','How can a computer know where the shade is?'],
+  city:['City','What can a city do with a map of shade?']}},
+
+place:{row:'Places',q:'Which places will you study?',o:{
+  benches:['Benches','On streets, in squares and in parks.','OpenStreetMap lists 9,575 benches in Poznań and 22,114 in Warsaw. Volunteers add them, so some may be missing or a few meters off. You will check how good the list is.'],
+  stops:['Bus and tram stops','People have to wait there, in the shade or in the sun.','Stops are easy to find in open data. The roof is the hard part: a shelter is small, so the height model may not show it. You will check this on site.'],
+  both:['Both','Every place to sit, in a small area.','You see all the choices a person has on one walk. You also have two kinds of data to clean, so the area has to stay small.']}},
+scope_benches:{row:'Which ones',q:'Which benches?',o:{
+  district:['One district','Every bench inside one border.',DIST],
+  park:['A large park and the streets around it','Trees on one side, asphalt on the other.','The contrast is strong and easy to show on a map. Your result will describe this one place, and the thesis has to say so.'],
+  clinic:['Benches near clinics and pharmacies','Places that older people need to reach.',NEAR]}},
+scope_stops:{row:'Which ones',q:'Which stops?',o:{
+  line:['One tram line, end to end','One ride shows you the whole study area.','The number of stops is small, so you can visit all of them. The line passes dense and green parts of the city, which gives you something to compare.'],
+  district:['All stops in one district','Main streets and side streets.',DIST],
+  clinic:['Stops near clinics and hospitals','Places that older people need to reach.',NEAR]}},
+scope_both:{row:'Which ones',q:'How will you keep it small?',o:{
+  walk:['A ten-minute walk','Everything you can reach on foot from one point.','Choose a point, for example a clinic or a market, and study every bench and stop within ten minutes on foot. QGIS can draw this area from the street network.'],
+  route:['One daily route','From home to the market, step by step.','You follow one real walk and ask where a person can rest in the shade. The study is small and has a clear story. You need to explain why you chose this route.'],
+  small:['One small neighborhood','A few streets that you can walk in an hour.','You can visit every place yourself, so your database will be complete. The result is about this neighborhood, and another student could repeat it elsewhere.']}},
+
+city:{row:'City',q:'Where will you work?',o:{
+  poznan:['Poznań','Close, so you can go back when you need to.',s=>'You can return when a photo is missing or the weather changes.'+(s.place==='benches'?'':' In OpenStreetMap only 162 of 1,274 bus stops say if they have a shelter, so you would collect this yourself.')],
+  warsaw:['Warsaw','Bigger, with more data to start from.',s=>(s.place==='benches'?'OpenStreetMap lists more than twice as many benches as in Poznań.':'In OpenStreetMap 3,939 of 3,996 bus stops say if they have a shelter.')+' You have to plan one or two trips for the field check.'],
+  home:['My home town','You already know these streets.','You know which bench is always hot. First count the benches and stops in OpenStreetMap. If there are fewer than about 30, choose a larger area or add the missing ones yourself.']}},
+
+method:{row:'Method',q:'How will you find the shade?',o:{
+  umep:['Model the sun with UMEP','A QGIS plugin draws the shadows for any day and hour.','UMEP takes the heights of the ground, buildings and trees, adds the position of the sun, and marks every pixel as sun or shade. Most of your work is preparing good heights. One run covers about 2 by 2 km at 1 m pixels.'],
+  simple:['Count the trees nearby','Simple numbers from open data, without a sun model.','Around each place you measure the tree cover, for example within 10 meters. It is quick and works for a whole city. The weak point: a tree north of a bench gives it no shade at midday, and this method does not see that.'],
+  both:['Do both and compare','Same places, two methods. Do they agree?','The comparison becomes your main result. Keep the number of places small, because you do everything twice.'],
+  unsure:['I don\'t know yet','I want to test before I choose.','Then test. Take ten places, try both ways on them, and bring what you found to the next meeting.']}},
+depth_umep:{row:'How far',q:'How far will you go with UMEP?',o:{
+  three:['Three moments of one day','Shade at 10:00, 13:00 and 16:00.','For each place you know if it has shade in the morning, at midday and in the afternoon. This is the simplest version and the easiest one to check on site.'],
+  svf:['Shade and open sky','The same three moments, plus the sky view factor.','The sky view factor goes from 0 (no sky visible) to 1 (open sky). UMEP calculates it from the same heights, so you need no new data. You need to explain what it adds.'],
+  day:['The whole day','How long each place stays in the shade.','UMEP can repeat the shadow every 30 minutes and show how much of the day each pixel is in the sun. You get one strong number per place, and more files to keep in order.']}},
+depth_simple:{row:'What to count',q:'What will you count?',o:{
+  circle:['Tree cover in a circle','The share of green within 10 or 20 meters.','It is easy to explain and to repeat in any city. You need to choose the size of the circle and defend it.'],
+  south:['Only the sunny side','Trees and buildings to the south of each place.','At 13:00 the summer sun stands in the south, so only things on that side give shade. It is one step more than a circle, and closer to what really happens.'],
+  near:['The nearest tree','One distance for each place.','This is the simplest number of all. A small tree counts the same as a big one, so you have to test how often it is wrong.']}},
+depth_both:{row:'Compare',q:'What do you want to learn from the comparison?',o:{
+  agree:['How often they agree','One table: shade or sun, in both methods.','You count how many places get the same answer. The table is small, and you can explain every number in it.'],
+  fail:['Where the simple way fails','A close look at the places where they disagree.','You visit these places and find the reason, for example a tall building, a young tree or an old laser scan.'],
+  field:['Which one is closer to reality','You note sun or shade on site.','You visit the places at a known hour and check which method was right. You need a sunny day and a good plan.']}},
+depth_unsure:{row:'First test',q:'What would help you to choose?',o:{
+  tutorial:['Run UMEP once','The first tutorial, with ready data.','The UMEP website has a first exercise about shadows in Gothenburg, with the data included. After it you will know if you like this way of working.'],
+  ten:['Count trees around ten places','One afternoon in QGIS.','Take ten benches or stops, draw a circle around each one, and look at the tree cover. Then visit two of them at 13:00.'],
+  examples:['See examples first','One paper for each way.','Read how others did it. Write down what you understood and what you did not, and bring both lists.']}},
+
+product:{row:'Defense',q:'What do you want to show at your defense?',p:'Every path gives you a database of places and their shade, checked in the field. This is what you build on top of it.',o:{
+  map:['A map for people','Where can I sit in the shade at 13:00?','One clear map that an older person can read. Show it to a few people outside your studies and change what they do not understand.'],
+  list:['A list for the city','Which places need a tree or a roof first?','You rank the places with one simple rule, for example no shade at 13:00 and no shaded place within 200 meters. You have to be able to defend the rule.'],
+  flow:['A workflow for other cities','New data in, new map out.','You build your steps as a model in QGIS, so that another student can run them for another city. You show that it works by running it on a second small area.']}},
+
+rhythm:{row:'Contact',q:'How will you keep your supervisors posted?',p:'You lead the work, and they help when you are stuck. First try for an hour and write down what you tried. Then ask.',o:{
+  note:['A short note every two weeks','Done, stuck, next. Three lines.','Send it also when nothing worked. A stuck week is useful to know about.'],
+  meet:['A meeting once a month','You share your screen and lead the talk.','Send your questions the day before, so that everybody comes prepared.'],
+  step:['A note after every finished step','One screenshot and what comes next.','Say when you expect to finish the next step. If two weeks pass, write anyway.']}}
+};
+/* The first square decides the order of the questions. All paths reach the same root. */
+const ORDER={
+  people:['place','scope','city','method','depth','tools','product'],
+  shade:['method','depth','tools','place','scope','city','product'],
+  city:['product','city','place','scope','method','depth','tools']};
+const TOOLS=['QGIS','UMEP','ArcGIS Pro','Python','R','Excel','SQL'];
+const word=s=>({benches:'benches',stops:'bus and tram stops',both:'benches and stops'})[s.place];
+const STEPS={
+  tutorial:['Do the first UMEP tutorial (shadows in Gothenburg)',s=>s.method!=='simple'],
+  heights:['Download heights (NMT and NMPT) for one small area from Geoportal',s=>s.method==='umep'||s.method==='both'],
+  trees:['Measure the tree cover around ten places in QGIS',s=>s.method!=='umep'],
+  osm:[s=>'Get my '+word(s)+' from OpenStreetMap and count them',()=>1],
+  visit:['Visit ten places, take a photo, and note the time and sun or shade',()=>1],
+  read:['Read three papers and write three sentences about each',()=>1],
+  page:['Write one page: my question, my area, my data',()=>1]};
+const LINK='https://umep-docs.readthedocs.io/projects/tutorial/en/latest/Tutorials/DailyShading.html';
+const P={
+  lind:['Lindberg et al. 2018, how UMEP works','10.1016/j.envsoft.2017.09.020'],
+  buo:['Buo et al. 2023, shade maps for a whole city','10.1016/j.scs.2023.104499'],
+  dav:['David and Salles 2025, cool places outdoors at city scale','10.1016/j.buildenv.2025.113238'],
+  vas:['Vasconcelos et al. 2024, older adults and cool green places','10.1016/j.ufug.2024.128408'],
+  ter:['Terrani et al. 2024, how people feel in the shade of street trees','10.1016/j.heliyon.2024.e32762']};
+const READ={umep:['lind','buo','vas'],simple:['ter','dav','vas'],both:['lind','dav','vas'],unsure:['lind','ter','vas']};
+const FREE={umep:'the tree-counting method for the same places, or the same model in another city',simple:'the UMEP model for the same places, or the same count in another city',both:'the same comparison in another city',unsure:'one of the two methods, for the same places'};
+
+/* ==================== 2. DRAWING ==================== */
+const C={blue:'#3b97db',deep:'#1d5f99',sun:'#ffc629',ink:'#14304a',soft:'#48617a',paper:'#f6f7fb'};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const SVG=(t,a={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',t);for(const k in a)e.setAttribute(k,a[k]);return e};
+const el=(t,a={},...kids)=>{const e=document.createElement(t);for(const k in a){if(k.startsWith('on'))e[k]=a[k];else if(a[k]!=null&&a[k]!==false)e.setAttribute(k,a[k])}e.append(...kids.flat().filter(x=>x!=null&&x!==false));return e};
+const txt=t=>typeof t==='function'?t(S):t;
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function rng(str){let h=1779033703;for(const c of String(str)){h=Math.imul(h^c.charCodeAt(0),3432918353);h=h<<13|h>>>19}return()=>{h=h+0x6D2B79F5|0;let t=Math.imul(h^h>>>15,1|h);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+/* One crayon line = three rough strokes. Works on an SVG group and on a canvas. */
+function stroke(t,make,{c=C.blue,w=5,seed='x',grow=false}={}){
+  const r=rng(seed);
+  [[w,.5,.8],[w*.55,1.7,.75],[w*.45,2.1,.65]].forEach(([sw,a,o])=>{
+    const d=make(()=>(r()-.5)*2*a);
+    if(t.canvas){t.globalAlpha=o;t.strokeStyle=c;t.lineWidth=sw;t.lineCap=t.lineJoin='round';t.stroke(new Path2D(d));t.globalAlpha=1;return}
+    const p=SVG('path',{d,fill:'none',stroke:c,'stroke-width':sw.toFixed(1),'stroke-linecap':'round','stroke-linejoin':'round',opacity:o});
+    if(grow&&!calm){p.setAttribute('pathLength',1);p.setAttribute('class','grow')}
+    t.append(p)});
+}
+function blob(t,x,y,r,c){if(t.canvas){t.fillStyle=c;t.beginPath();t.arc(x,y,r,0,7);t.fill()}else t.append(SVG('circle',{cx:x,cy:y,r,fill:c}))}
+const curve=(x1,y1,x2,y2)=>j=>{const d=y2-y1;return`M${x1+j()} ${y1}C${x1+j()*3} ${y1+d*.62},${x2+j()*3} ${y1+d*.34},${x2+j()} ${y2}`};
+const line=(x1,y1,x2,y2)=>j=>`M${x1+j()} ${y1+j()}Q${(x1+x2)/2+j()*2} ${(y1+y2)/2+j()*2} ${x2+j()} ${y2+j()}`;
+const ring=(x,y,r)=>j=>{let d='',s=j()*2;for(let i=0;i<=23;i++){const a=s+i/20*6.283,q=r+j()*.6;d+=(i?'L':'M')+(x+Math.cos(a)*q).toFixed(1)+' '+(y+Math.sin(a)*q).toFixed(1)}return d};
+const scrib=(x,y,rx,ry=rx,gap=3.6)=>j=>{let d='',k=0;for(let v=-ry+2;v<=ry-2;v+=gap){const h=rx*Math.sqrt(1-v*v/ry/ry)*(k++%2?1:-1),X=h+j(),Y=v+j();d+=(d?'L':'M')+(x+X*.87+Y*.5*(rx/ry>2?0:1)).toFixed(1)+' '+(y-X*.5*(rx/ry>2?0:1)+Y*.87).toFixed(1)}return d};
+const box=(x,y,w,h)=>j=>`M${x+j()} ${y+j()}L${x+w+j()} ${y+j()}L${x+w+j()} ${y+h+j()}L${x+j()} ${y+h+j()}L${x+j()} ${y-2+j()}`;
+function twig(t,x,y,seed,k=1){const r=rng(seed+'tw'),n=r()>.5?3:2;[-22,2,20].slice(0,n).forEach((dx,i)=>{const X=x+dx*k+r()*4,Y=y+(30+r()*22)*k;stroke(t,curve(x,y,X,Y),{w:2.6*k+.6,seed:seed+i});blob(t,X,Y+5*k,5*k,C.paper);stroke(t,ring(X,Y+5*k,5*k),{w:2.2*k+.5,seed:seed+i+'r'})})}
+function dot(seed,on,r=16){const z=r*2+12,s=SVG('svg',{class:'dot',width:z,height:z,viewBox:`0 0 ${z} ${z}`,'aria-hidden':'true',style:'filter:url(#wax);overflow:visible'}),f=SVG('g',{class:'fill'}),c=on?C.deep:C.blue;
+  blob(s,z/2,z/2,r,C.paper);s.append(f);stroke(f,scrib(z/2,z/2,r-1),{c,w:r*.27,seed});stroke(s,ring(z/2,z/2,r),{c,w:r*.28,seed});return s}
+
+(function scene(){const g=$('#scene'),b=(m,o)=>stroke(g,m,{w:6,...o});
+  b(j=>{let d='';for(let i=0;i<64;i++)d+=(i?'L':'M')+(30+i*3.5+(i%2?-9:0)+j())+' '+((i%2?325:310)+j());return d},{c:C.deep,w:3,seed:'shadow'});
+  b(scrib(392,56,25),{c:C.sun,w:6,seed:'sun'});b(ring(392,56,27),{c:C.sun,w:6,seed:'sun2'});
+  for(let i=0;i<9;i++){const a=i/9*6.283+.2;b(line(392+Math.cos(a)*38,56+Math.sin(a)*38,392+Math.cos(a)*(50+i%2*6),56+Math.sin(a)*(50+i%2*6)),{c:C.sun,w:5,seed:'ray'+i})}
+  b(line(262,304,256,176),{w:11,seed:'trunk'});b(line(258,214,300,168),{w:6,seed:'br'});b(line(258,226,216,176),{w:6,seed:'br2'});
+  b(scrib(256,108,82,70,7),{w:5,seed:'crown'});b(ring(256,108,80),{w:5,seed:'crown2'});
+  b(line(74,236,184,236),{seed:'b1',c:C.deep});b(line(74,250,184,250),{seed:'b2',c:C.deep});b(line(64,272,194,272),{w:8,seed:'b3',c:C.deep});
+  b(line(80,232,80,302),{seed:'b4',c:C.deep});b(line(178,232,178,302),{seed:'b5',c:C.deep});b(line(10,306,430,306),{seed:'gr'})})();
+
+/* ==================== 3. THE TREE ==================== */
+const KEY='thesis-tree-1', fresh=()=>({use:[],learn:[],steps:[],ok:{},seen:{},question:'',note:''});
+let S=fresh(), toyHour=13, toyOpen=false;
+const real=k=>k==='scope'?'scope_'+S.place:k==='depth'?'depth_'+S.method:k;
+const type=k=>k==='start'||k==='root'||k==='tools'||k==='steps'?k:'dots';
+function chain(){const out=['start'];if(!S.start)return out;
+  for(const k of[...ORDER[S.start],'steps','rhythm','root']){const r=real(k);out.push(r);if(r==='root'||(r==='tools'||r==='steps'?!S.ok[r]:!S[r]))break}
+  return out}
+const liveSteps=()=>Object.keys(STEPS).filter(k=>STEPS[k][1](S)), mySteps=()=>S.steps.filter(k=>liveSteps().includes(k));
+
+const build={
+  start:()=>[el('div',{class:'head'},el('h2',{},Q.start.q)),el('div',{class:'squares'},Object.entries(Q.start.o).map(([v,o])=>el('button',{type:'button',class:'sq','data-v':v,'data-f':'start:'+v,'aria-pressed':String(S.start===v),onclick:()=>pick('start',v)},el('b',{},o[0]),el('span',{},o[1]))))],
+  dots:k=>[el('div',{class:'head'},el('h2',{},Q[k].q),Q[k].p&&el('p',{},Q[k].p),k==='method'&&toy()),
+    el('div',{class:'opts'},Object.entries(Q[k].o).map(([v,o])=>{const on=S[k]===v;return el('div',{class:'opt','data-v':v},
+      el('button',{type:'button','aria-pressed':String(on),'data-f':k+':'+v,onclick:()=>pick(k,v)},dot(k+v,on),el('span',{},el('b',{},o[0]),el('i',{},o[1]))),on&&el('p',{class:'more'},txt(o[2])))}))],
+  tools:()=>[el('div',{class:'head'},el('h2',{},'What is in your toolbox?'),el('p',{},'Mark what you already use and what you would like to learn. It is fine if the first column stays empty.')),
+    el('div',{class:'list'},el('div',{class:'cols'},el('small',{},'I use'),el('small',{},'I want to learn')),
+      TOOLS.map(t=>el('div',{class:'cols'},['use','learn'].map(a=>el('button',{type:'button','data-f':a+t,'aria-pressed':String(S[a].includes(t)),'aria-label':(a==='use'?'I use ':'I want to learn ')+t,onclick:()=>{const i=S[a].indexOf(t);i<0?S[a].push(t):S[a].splice(i,1);render();refocus(a+t)}},dot(a+t,S[a].includes(t),11))),el('span',{},t))),
+      next('tools',S.use.length+S.learn.length))],
+  steps:()=>[el('div',{class:'head'},el('h2',{},'What will you do before the next meeting?'),el('p',{},'Choose up to three. Take only what you will really do.')),
+    el('div',{class:'list'},liveSteps().map(k=>{const on=S.steps.includes(k),full=!on&&mySteps().length>2;return el('button',{type:'button',class:'step','data-f':'step'+k,'aria-pressed':String(on),'aria-disabled':full?'true':null,onclick:()=>{if(full)return;on?S.steps.splice(S.steps.indexOf(k),1):S.steps.push(k);render();refocus('step'+k)}},dot('st'+k,on,11),el('span',{},txt(STEPS[k][0])))}),
+      next('steps',mySteps().length))],
+  root:()=>[el('div',{class:'root'},el('div',{class:'head'},el('h2',{},'This is the root'),el('p',{},'Write your question, then copy the result and paste it in the chat with your supervisors.')),
+    el('div',{class:'form'},
+      el('label',{},'My thesis question, in my own words',el('small',{},`One sentence is enough. It will change later. If you are stuck, finish this one: "Which ${word(S)} in ${S.city==='home'?'my home town':Q.city.o[S.city][0]} …"`),area('question',3)),
+      el('label',{},'Anything else?',el('small',{},'A tram line, a district, an idea, a worry.'),area('note',3))),
+    el('div',{class:'acts'},el('button',{type:'button',class:'go',id:'copy',onclick:copy},'Copy result'),el('button',{type:'button',class:'plain',onclick:picture},'Save as picture'),el('button',{type:'button',class:'plain',onclick:()=>{if(confirm('Clear your tree and start again?')){S=fresh();render();scrollTo(0,0)}}},'Start again')),
+    result())]
+};
+const next=(k,ready)=>el('button',{type:'button',class:'go','data-f':'go'+k,disabled:ready?null:'',onclick:()=>{S.ok[k]=1;const c=chain(),n=c[c.indexOf(k)+1];render(n);const h=$(`[data-k="${n}"]`);scrollTo({top:h.getBoundingClientRect().top+scrollY-60,behavior:calm?'auto':'smooth'})}},'Continue down');
+const area=(k,rows)=>{const a=el('textarea',{rows,'data-f':k,oninput:e=>{S[k]=e.target.value;save();$('#out').replaceWith(result());draw()}});a.value=S[k];return a};
+
+function pick(k,v){S[k]=v;S.seen[k+':'+v]=1;const c=chain();render(c[c.indexOf(k)+1]);refocus(k+':'+v);
+  const b=$(`[data-f="${k}:${v}"]`).getBoundingClientRect();scrollTo({top:b.top+scrollY-(innerWidth>760?56:44),behavior:calm?'auto':'smooth'})}
+const refocus=f=>$(`[data-f="${f}"]`)?.focus({preventScroll:true});
+function render(anim){const c=chain();
+  $('#tree').replaceChildren(...c.map(k=>{const s=SVG('svg',{class:'lines','aria-hidden':'true'});return el('section',{class:'level'+(k===anim?' new':''),'data-k':k},s,build[type(k)](k))}));
+  const total=11;$('#bar').replaceChildren(...Array.from({length:total},(_,i)=>el('i',{class:i<c.length-(c.at(-1)==='root'?0:1)?'on':''})));$('#bar').setAttribute('aria-label',`Step ${c.length} of ${total}`);
+  draw(anim);save()}
+
+/* Lines are drawn after the text has its place on the page. */
+function draw(anim){const mob=innerWidth<=760;let px=null;const all=$$('#tree>.level');
+  all.forEach((L,i)=>{const g=$('.lines',L),k=L.dataset.k,t=type(k),head=$('.head',L),W=L.clientWidth,last=i===all.length-1,gr={grow:k===anim};
+    g.replaceChildren();head.className='head';head.style.cssText='';
+    const o0=L.getBoundingClientRect(),at=e=>{const b=e.getBoundingClientRect();return{l:b.left-o0.left,t:b.top-o0.top,w:b.width,h:b.height,b:b.bottom-o0.top,x:b.left-o0.left+b.width/2,y:b.top-o0.top+b.height/2}};
+    const col=on=>on?{c:C.deep,w:7.5}:{c:C.blue,w:5};
+    if(t==='start'){$$('.sq',L).forEach(b=>{const r=at(b),on=b.dataset.v===S.start;stroke(g,box(r.l,r.t,r.w,r.h),{...col(on),seed:b.dataset.v});
+        if(on&&!last){const x=mob?20:r.x;stroke(g,line(x,r.b,x,L.clientHeight),{...col(1),seed:'stem0'});px=x}
+        else if(S.seen['start:'+b.dataset.v]&&!mob)twig(g,r.x,r.b,b.dataset.v,1.15)});return}
+    if(t==='dots'){const O=$('.opts',L),kids=$$('.opt',L),n=kids.length;
+      if(mob)head.style.marginLeft='46px';
+      else{const right=px>W*.56;head.classList.toggle('r',right);if(right)head.style.width=px-28+'px';else head.style.marginLeft=px+28+'px';
+        const w=Math.min(W,n>3?W:n*335);O.style.width=w+'px';O.style.marginLeft=Math.max(0,Math.min(W-w,px-w/2))+'px'}
+      const o1=L.getBoundingClientRect(),H=L.clientHeight,fy=at(head).b+4,on=kids.find(e=>e.dataset.v===S[k]);
+      const c=e=>{const b=$('.dot',e).getBoundingClientRect();return{x:b.left-o1.left+b.width/2,y:b.top-o1.top+b.height/2,v:e.dataset.v}};
+      const order=[...kids.filter(e=>e!==on),...(on?[on]:[])].map(c);
+      if(mob){const lastY=Math.max(...kids.map(e=>c(e).y));stroke(g,line(px,0,px,lastY-24),{...col(0),seed:k+'sp',...gr});
+        order.forEach(p=>{const a=on&&p.v===S[k];stroke(g,curve(px,p.y-30,p.x-17,p.y),{...col(a),seed:k+p.v,...gr});
+          if(a){stroke(g,line(px,0,px,p.y-30),{...col(1),seed:k+'s1'});if(!last){stroke(g,curve(p.x-8,p.y+16,px,p.y+58),{...col(1),seed:k+'s2'});stroke(g,line(px,p.y+58,px,H),{...col(1),seed:k+'s3'})}}})}
+      else{stroke(g,line(px,0,px,fy+6),{...col(1),seed:k+'st',...gr});
+        order.forEach(p=>{const a=on&&p.v===S[k];stroke(g,curve(px,fy+4,p.x,p.y-19),{...col(a),seed:k+p.v,...gr});
+          if(a&&!last){stroke(g,line(p.x,p.y+19,p.x,H),{...col(1),seed:k+'s2'})}
+          else if(!a&&S.seen[k+':'+p.v])twig(g,p.x-3,p.y+19,k+p.v)})}
+      if(on&&!mob)px=c(on).x;return}
+    /* lists and the root: the line runs down on the left, with a twig to each row */
+    const x=mob?20:Math.max(22,Math.min(px,W*.26)),ml=x+(mob?26:36)+'px';if(!mob)head.style.paddingTop='62px';
+    if(t==='root'){const f=()=>at($('#out',L));head.style.marginLeft=ml;const q=f();stroke(g,curve(px,0,x,64),{...col(1),seed:'rt',...gr});stroke(g,line(x,64,x,at(head).b+6),{...col(1),seed:'rt2',...gr});stroke(g,box(q.l,q.t,q.w,q.h),{...col(1),seed:'root'});return}
+    head.style.marginLeft=ml;$('.list',L).style.marginLeft=ml;const H=L.clientHeight;
+    stroke(g,curve(px,0,x,64),{...col(1),seed:k+'a',...gr});
+    $$('.cols,.step',L).forEach((e,n)=>{const d=$('.dot',e);if(!d)return;const p=at(d);stroke(g,j=>`M${x+j()} ${p.y-20}Q${x+j()} ${p.y+j()} ${p.l+2} ${p.y+j()}`,{w:3.6,seed:k+n,...gr})});
+    stroke(g,line(x,64,x,last?at($('.go',L)).y:H),{...col(1),seed:k+'b',...gr});px=x});
+}
+
+/* ==================== 4. THE SMALL SQUARE (sun model against tree count) ==================== */
+function sun(h){const R=Math.PI/180,n=196,la=52.41*R,B=2*Math.PI*(n-81)/364,eq=9.87*Math.sin(2*B)-7.53*Math.cos(B)-1.5*Math.sin(B),
+  de=23.45*R*Math.sin(2*Math.PI*(284+n)/365),H=(h-2+16.93/15+eq/60-12)*15*R,e=Math.asin(Math.sin(la)*Math.sin(de)+Math.cos(la)*Math.cos(de)*Math.cos(H)),
+  a=Math.atan2(Math.sin(H),Math.cos(H)*Math.sin(la)-Math.tan(de)*Math.cos(la));return{tan:Math.tan(e),dx:-Math.sin(a),dy:Math.cos(a)}}
+const T={x:20,y:9,r:4},B0={x:2,y:13,w:9,h:5,z:12},BEN={A:[20,5],B:[20,13],C:[6.5,11.5],D:[25.7,7.4]};
+function shaded(x,y,s){for(let d=.25;d<26;d+=.4){const z=d*s.tan,X=x+s.dx*d,Y=y+s.dy*d;if(z>12)break;
+  if(X>B0.x&&X<B0.x+B0.w&&Y>B0.y&&Y<B0.y+B0.h)return true;if(((X-T.x)**2+(Y-T.y)**2)/T.r**2+((z-6.5)/3.5)**2<1)return true}return false}
+function cover(b){let n=0;for(let y=0;y<18;y+=.25)for(let x=0;x<32;x+=.25)if(Math.hypot(x-T.x,y-T.y)<T.r&&Math.hypot(x-b[0],y-b[1])<10)n+=.0625;return Math.round(n/3.1416)}
+function toy(){const u=20,cv=el('canvas',{width:32*u,height:18*u,role:'img','aria-label':'A small square from above with one tree, one building and four benches'}),lab=el('span'),tb=el('tbody');
+  const paint=()=>{const c=cv.getContext('2d'),s=sun(toyHour);
+    for(let y=0;y<18;y++)for(let x=0;x<32;x++){c.fillStyle=shaded(x+.5,y+.5,s)?C.blue:'#ffe08f';c.fillRect(x*u,y*u,u-1,u-1)}
+    c.fillStyle=C.ink;c.fillRect(B0.x*u,B0.y*u,B0.w*u-1,B0.h*u-1);c.fillStyle='#fff';c.font='600 17px Signika,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('building, 12 m',(B0.x+B0.w/2)*u,(B0.y+B0.h/2)*u);
+    c.strokeStyle=C.ink;c.lineWidth=3;c.setLineDash([7,5]);c.beginPath();c.arc(T.x*u,T.y*u,T.r*u,0,7);c.stroke();c.setLineDash([]);c.fillStyle=C.ink;c.fillText('tree, 10 m',T.x*u,(T.y+2)*u);
+    for(const[k,b]of Object.entries(BEN)){c.fillStyle='#fff';c.fillRect(b[0]*u-15,b[1]*u-12,30,24);c.strokeRect(b[0]*u-15,b[1]*u-12,30,24);c.fillStyle=C.ink;c.fillText(k,b[0]*u,b[1]*u+1)}
+    lab.textContent=String(Math.floor(toyHour)).padStart(2,'0')+(toyHour%1?':30':':00');
+    tb.replaceChildren(...Object.entries(BEN).map(([k,b])=>{const h=shaded(b[0],b[1],s);return el('tr',{},el('td',{},'Bench '+k),el('td',{},cover(b)+'%'),el('td',{class:h?'sh':''},h?'shade':'sun'))}))};
+  const inp=el('input',{type:'range',min:10,max:16,step:.5,'aria-label':'Hour of the day',oninput:e=>{toyHour=+e.target.value;paint()}});inp.value=toyHour;paint();document.fonts?.ready.then(paint);
+  const d=el('details',{ontoggle:()=>{toyOpen=d.open;draw()}},el('summary',{},'What is the difference? Try both on a small square'),el('div',{class:'toy'},cv,el('label',{},lab,inp),
+    el('table',{},el('thead',{},el('tr',{},el('th',{},''),el('th',{},'Tree cover within 10 m'),el('th',{},'Sun model'))),tb),
+    el('p',{},'Seen from above, north is up. The sun moves as in Poznań on 15 July. Move the hour and compare the last two columns.')));d.open=toyOpen;return d}
+
+/* ==================== 5. THE RESULT ==================== */
+let shared=false;
+const title=(k,v)=>Q[k].o[v][0];
+const rows=()=>chain().filter(k=>type(k)==='dots'||k==='start').map(k=>{const v=Object.keys(Q[k].o);return{k,label:Q[k].row,val:title(k,S[k]),n:v.length,i:v.indexOf(S[k]),seen:v.map(x=>!!S.seen[k+':'+x])}});
+const also=()=>Object.keys(S.seen).filter(x=>{const[k,v]=x.split(':');return k!=='start'&&!(S[k]===v&&chain().includes(k))}).map(x=>title(...x.split(':'))).filter((x,i,a)=>a.indexOf(x)===i);
+function mini(t,x0,y0,w,rh,R){let p=null;const s=w/4.4,q=Math.min(10,s*.2);
+  R.forEach((r,i)=>{const y=y0+i*rh+rh*.4,h=(r.n-1)/2*s,c=p==null?x0+w/2:Math.max(x0+h+q+3,Math.min(x0+w-h-q-3,p)),X=j=>c+(j-(r.n-1)/2)*s,ord=[...Array(r.n).keys()].filter(j=>j!==r.i).concat(r.i);
+    ord.forEach(j=>{const on=j===r.i,o={c:on?C.deep:C.blue,seed:r.k+j};if(p!=null)stroke(t,curve(p,y-rh+q,X(j),y-q),{...o,w:on?q*.5:q*.3});
+      if(!on&&r.seen[j])twig(t,X(j),y+q,r.k+j,.42);
+      blob(t,X(j),y,q,'#fff');if(on)stroke(t,scrib(X(j),y,q-.5,q-.5,2.6),{...o,w:q*.34});stroke(t,i?ring(X(j),y,q):box(X(j)-q,y-q,q*2,q*2),{...o,w:q*.32})});p=X(r.i)});
+}
+function parts(){return[
+  ['My question',S.question.trim()||(shared?'(see the message that came with this link)':'(not written yet)')],
+  ['Before the next meeting I will',mySteps().map(k=>txt(STEPS[k][0]))],
+  ['I use',S.use.join(', ')||'none of the listed tools yet'],
+  ['I want to learn',S.learn.join(', ')||'(nothing marked)'],
+  also().length?['I also looked at',also().join(', ')]:null,
+  S.note.trim()?['Note',S.note.trim()]:null].filter(Boolean)}
+function result(){const R=rows(),mob=innerWidth<=760,w=mob?104:250,rh=innerWidth<1100?78:58,sv=SVG('svg',{width:w,height:R.length*rh,viewBox:`0 0 ${w} ${R.length*rh}`,'aria-hidden':'true',style:'overflow:visible;filter:url(#wax)'});mini(sv,0,0,w,rh,R);
+  return el('div',{class:'result',id:'out'},el('div',{class:'ttl'},'My thesis tree'),sv,el('div',{},R.map(r=>el('div',{class:'row',style:'height:'+rh+'px'},el('h3',{},r.label),el('div',{},r.val)))),
+    el('div',{class:'side'},parts().map(([h,v])=>el('div',{class:Array.isArray(v)||h==='My question'?'':'n'},el('h3',{},h),Array.isArray(v)?el('ol',{},v.map(x=>el('li',{},x))):v)),
+      el('div',{class:'n'},el('h3',{},'Read first'),READ[S.method].map(k=>el('div',{class:'n'},el('a',{href:'https://doi.org/'+P[k][1],target:'_blank',rel:'noopener'},P[k][0]))),S.method==='simple'?null:el('div',{class:'n'},el('a',{href:LINK,target:'_blank',rel:'noopener'},'First UMEP tutorial')))))}
+function asText(){const L=['MY THESIS TREE','Cool resting places for older adults, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),''];
+  L.push('MY PATH, IN THE ORDER I CHOSE');rows().forEach(r=>L.push(r.label+': '+r.val));L.push('');
+  parts().forEach(([h,v])=>{L.push(h.toUpperCase());Array.isArray(v)?v.forEach((x,i)=>L.push(i+1+'. '+x)):L.push(v);L.push('')});
+  L.push('READ FIRST');READ[S.method].forEach(k=>L.push(P[k][0]+' https://doi.org/'+P[k][1]));if(S.method!=='simple')L.push('First UMEP tutorial '+LINK);
+  L.push('','STILL FREE FOR ANOTHER STUDENT',FREE[S.method]);
+  if(location.protocol.startsWith('http'))L.push('','OPEN MY TREE',location.href.split('#')[0]+'#'+code());
+  return L.join('\n')}
+async function copy(){const b=$('#copy'),t=asText();let ok=true;
+  try{await navigator.clipboard.writeText(t)}catch{const a=el('textarea');a.value=t;document.body.append(a);a.select();ok=document.execCommand('copy');a.remove()}
+  b.textContent=ok?'Copied. Now paste it in the chat':'Copy did not work. Please save the picture';setTimeout(()=>{if(b.isConnected)b.textContent='Copy result'},5000)}
+function picture(){const R=rows(),W=1500,rh=84,cv=el('canvas'),c=cv.getContext('2d'),F=(s,b)=>`${b?600:400} ${s}px Signika,"Segoe UI",sans-serif`;
+  const wrap=(t,x,y,w,lh,go)=>{let l='';for(const q of String(t).split(/\s+/)){if(l&&c.measureText(l+' '+q).width>w){if(go)c.fillText(l,x,y);y+=lh;l=q}else l=l?l+' '+q:q}if(go)c.fillText(l,x,y);return y+lh};
+  const side=go=>{let y=170;for(const[h,v]of parts()){c.font=F(20);c.fillStyle=C.soft;if(go)c.fillText(h,960,y);y+=30;c.font=F(24,1);c.fillStyle=C.ink;(Array.isArray(v)?v.map((x,i)=>i+1+'. '+x):[v]).forEach(x=>y=wrap(x,960,y,480,31,go));y+=20}return y};
+  cv.width=W;const H=cv.height=Math.max(side(false),160+R.length*rh)+40;
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);c.fillStyle=C.ink;c.font='700 46px Signika,"Segoe UI",sans-serif';c.fillText('My thesis tree',60,84);c.font=F(22);c.fillStyle=C.soft;c.fillText('Cool resting places for older adults, '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}),60,120);
+  mini(c,60,140,400,rh,R);R.forEach((r,i)=>{const y=140+i*rh+24;c.font=F(20);c.fillStyle=C.soft;c.fillText(r.label,500,y);c.font=F(25,1);c.fillStyle=C.ink;wrap(r.val,500,y+28,420,28,true)});side(true);
+  const a=el('a',{download:'my-thesis-tree.png',href:cv.toDataURL('image/png')});a.click();return cv}
+
+/* ==================== 6. SAVE, AND OPEN A SHARED TREE ==================== */
+const KEYS=Object.keys(Q),mask=(a,all)=>all.reduce((n,x,i)=>n+(a.includes(x)?2**i:0),0).toString(36);
+const code=()=>KEYS.map(k=>S[k]?Object.keys(Q[k].o).indexOf(S[k]):'-').join('')+'.'+[mask(S.use,TOOLS),mask(S.learn,TOOLS),mask(S.steps,Object.keys(STEPS))].join('.');
+function openShared(h){const[a,u,l,s]=h.split('.');if(!a||a.length!==KEYS.length)return false;const un=(m,all)=>all.filter((_,i)=>parseInt(m||'0',36)>>i&1);S=fresh();
+  KEYS.forEach((k,i)=>{const v=Object.keys(Q[k].o)[a[i]];if(v){S[k]=v;S.seen[k+':'+v]=1}});S.use=un(u,TOOLS);S.learn=un(l,TOOLS);S.steps=un(s,Object.keys(STEPS));S.ok={tools:1,steps:1};return true}
+function save(){if(shared)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+shared=location.hash.length>1&&openShared(location.hash.slice(1));
+if(!shared)try{S={...fresh(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+render();document.fonts?.ready.then(()=>draw());let rz,rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;clearTimeout(rz);rz=setTimeout(()=>render(),120)}); /* width only: a phone keyboard changes the height */
+</script>
+</body>
+</html>
